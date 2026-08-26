@@ -37,6 +37,20 @@ npm start          # -> http://localhost:4200
 ```
 Open http://localhost:4200 and hit **Simulate meeting** to watch the full pipeline run end-to-end.
 
+## Test it
+```bash
+npm test            # offline engine regression (classifier, surfacing, priority, focus)
+```
+The suite drives the pipeline against a throwaway temp DB (no server/network) and asserts
+cue detection, topic-shift/unresolved classification, type-diverse surfacing, priority
+ordering, (type,topic) dedupe, and profile switching.
+
+**Live tests:**
+- **Dashboard** — hit **Simulate meeting**, then **Trigger cue**; toggle types in the sidebar and watch re-ranking.
+- **API** — `curl localhost:4200/api/state | jq .queue`, or `curl -X POST localhost:4200/api/ingest -d '{"speaker":"Moderator","text":"Any questions?"}'`.
+- **Telegram** — set `TELEGRAM_BOT_TOKEN`, restart, then in the chat: `/feed Moderator: The deadline slipped`, `/queue`, `/focus risk,ownership`, `/ask`.
+- **LLM** — set `LLM_API_KEY`, restart, and compare generated questions against the heuristic baseline.
+
 ## Go live on Telegram
 The standard Bot API can't read a live voice chat — so Telegram here is the **control/output
 channel**, not the audio source (the audio path is a separate mic/STT companion, pluggable later).
