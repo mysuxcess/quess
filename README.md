@@ -1,0 +1,59 @@
+# quess — live meeting question assistant
+
+GitHub-style dark dashboard + a real-time question engine. Watch a live meeting,
+and the moment the moderator says *"Does anyone have any questions?"*, your
+top-ranked questions are already sitting in the queue — surfaced instantly.
+
+## The pipeline (always-on, not on-trigger)
+1. **Ingest** — a transcript line arrives (Telegram `/feed`, the dashboard feed box, or a mic/STT feed later).
+2. **Classify** — cheap continuous checks on each line: topic shift, unresolved thread, moderator cue.
+3. **Generate** — on each shift/unresolved thread (and every 15s while the queue is thin), an LLM
+   (or a built-in heuristic fallback) writes questions into a **Priority Engine** queue.
+4. **Surface** — the moderator cue does *not* generate from scratch; it just pulls the top-ranked
+   questions already in the queue and drops into Question Mode.
+
+## Question types & profiles
+Stored as a profile object (`types`: `{enabled, weight}` per type). Each type maps to its own
+prompt template; the weight feeds the priority score alongside "recurring / unresolved / active / high-impact" signals.
+
+```json
+{ "profile": "default",
+  "types": {
+    "clarifying":  { "enabled": true,  "weight": 1.0 },
+    "risk":        { "enabled": true,  "weight": 1.2 },
+    "ownership":   { "enabled": true,  "weight": 1.0 },
+    "opportunity": { "enabled": false, "weight": 0.5 },
+    "budget":      { "enabled": true,  "weight": 1.0 },
+    "challenging": { "enabled": false, "weight": 0.8 }
+  }
+}
+```
+
+## Run it
+```bash
+cd ~/Desktop/quess
+npm install
+npm start          # -> http://localhost:4200
+```
+Open http://localhost:4200 and hit **Simulate meeting** to watch the full pipeline run end-to-end.
+
+## Go live on Telegram
+The standard Bot API can't read a live voice chat — so Telegram here is the **control/output
+channel**, not the audio source (the audio path is a separate mic/STT companion, pluggable later).
+
+1. Message **@BotFather** → `/newbot` → copy the token.
+2. `export TELEGRAM_BOT_TOKEN=<token>` then `npm start`.
+3. In the chat: `/start` for help. Feed live transcript lines with `/feed Name: text`, or just
+   type plain text — every message is treated as a transcript line. `/focus risk,ownership` flips
+   profile mid-meeting; `/ask` forces the cue; `/queue` shows the ranked list.
+
+## Optional: real LLM (defaults to the built-in heuristic generator)
+```bash
+export LLM_API_KEY=...            # any OpenAI-compatible key (DeepSeek/OpenAI)
+export LLM_BASE_URL=https://api.deepseek.com/v1   # optional
+export LLM_MODEL=deepseek-chat    # optional
+```
+
+## Audio capture (future)
+Companion path: a desktop/mic capture streams PCM to `/api/ingest` via a real STT engine
+(Deepgram/AssemblyAI/streaming-Whisper) instead of the text feed. The rest of the pipeline is identical.
