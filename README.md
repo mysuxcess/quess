@@ -68,6 +68,13 @@ export LLM_BASE_URL=https://api.deepseek.com/v1   # optional
 export LLM_MODEL=deepseek-chat    # optional
 ```
 
-## Audio capture (future)
-Companion path: a desktop/mic capture streams PCM to `/api/ingest` via a real STT engine
-(Deepgram/AssemblyAI/streaming-Whisper) instead of the text feed. The rest of the pipeline is identical.
+## Audio capture (live mic)
+Hit **🎙 Listen** in the dashboard to capture your microphone and transcribe live in-browser via the
+Web Speech API (Chrome/Edge — Firefox/Safari fall back to typing lines). Each finalized utterance is
+fed into the same pipeline, so spoken words drive topics, unresolved-thread detection, and the
+moderator cue exactly like typed lines.
+
+- Put the mic near the speaker, or — for a remote call happening on this same machine — route the
+  call's audio to the mic input (Windows: "Stereo Mix" or a virtual audio cable).
+- For production-grade STT (speaker diarization, accent robustness), swap the browser recognizer for a
+  Deepgram/AssemblyAI/Whisper backend; the downstream pipeline is unchanged.

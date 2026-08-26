@@ -125,6 +125,8 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 .helpline{font-size:11px;color:var(--faint);font-family:var(--mono);line-height:1.7}
 .actions-row{display:flex;gap:8px;flex-wrap:wrap}
 .actions-row .btn{flex:1;white-space:nowrap}
+.listencap{padding:6px 10px;border:1px solid var(--gold);border-radius:6px;color:var(--gold-2);font-size:12px;margin-bottom:8px;background:var(--gold-dim);min-height:18px}
+.btn.active{background:var(--red);border-color:var(--red);color:#fff}
 @media(max-width:1100px){.grid{grid-template-columns:1fr}.col{border-right:none;border-bottom:1px solid var(--border)}}
 </style>
 </head>
@@ -166,8 +168,10 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
         <input class="speaker" id="spk" value="Meeting" placeholder="Speaker">
         <input type="text" id="line" placeholder="Transcript line…" onkeydown="if(event.key==='Enter')feedLine()">
       </div>
+      <div id="listencap" class="listencap hidden"></div>
       <div class="actions-row">
         <button class="btn gold" id="simbtn" onclick="simulate()">▶ Simulate meeting</button>
+        <button class="btn gold" id="listenbtn" onclick="toggleListen()">🎙 Listen</button>
         <button class="btn" onclick="feedLine()">Feed line</button>
         <button class="btn" onclick="triggerCue()">Trigger cue</button>
         <button class="btn" onclick="forceGenerate()">Generate</button>
@@ -371,6 +375,59 @@ function connect(){
 async function refreshTopics(){ const s=await j('GET','/api/state'); S.topics=s.topics; renderTopics(); }
 
 refresh().then(connect);
+
+// --- live mic capture (Web Speech API — Chrome/Edge) ---
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, listening = false;
+
+async function feedMicLine(speaker, text) {
+  await j('POST', '/api/ingest', { speaker, text });
+}
+
+function toggleListen() {
+  if (!SR) { alert('Live mic capture needs Chrome or Edge (Web Speech API). Firefox/Safari: type lines via "Feed line".'); return; }
+  if (listening) { stopListen(); return; }
+  listening = true;
+  const b = document.getElementById('listenbtn');
+  b.classList.add('active'); b.textContent = '⏹ Stop listening';
+  document.getElementById('listencap').classList.remove('hidden');
+  startRecog();
+}
+
+function startRecog() {
+  recog = new SR();
+  recog.continuous = true;
+  recog.interimResults = true;
+  recog.lang = 'en-US';
+  recog.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) {
+        const text = r[0].transcript.trim();
+        if (text) feedMicLine((document.getElementById('spk').value.trim() || 'Mic'), text);
+      } else {
+        interim += r[0].transcript;
+      }
+    }
+    document.getElementById('listencap').textContent = interim ? ('🎙 ' + interim) : '🎙 listening…';
+  };
+  recog.onerror = (e) => {
+    if (e.error === 'not-allowed') { stopListen(); alert('Microphone access denied — allow the mic in your browser.'); }
+    else if (e.error !== 'no-speech' && e.error !== 'aborted') { console.warn('recognition error:', e.error); }
+  };
+  recog.onend = () => { if (listening) { try { recog.start(); } catch (_) {} } };
+  try { recog.start(); } catch (_) {}
+}
+
+function stopListen() {
+  listening = false;
+  const b = document.getElementById('listenbtn');
+  b.classList.remove('active'); b.textContent = '🎙 Listen';
+  if (recog) { try { recog.stop(); } catch (_) {} }
+  const cap = document.getElementById('listencap');
+  cap.textContent = ''; cap.classList.add('hidden');
+}
 </script>
 </body>
 </html>
