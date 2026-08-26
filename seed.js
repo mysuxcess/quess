@@ -1,6 +1,6 @@
 'use strict';
-// Idempotent seed: default question-type profile, demo meeting, settings.
-const { createDb, parseJson } = require('./db');
+// Idempotent seed: question-type profiles, demo meeting, settings.
+const { createDb } = require('./db');
 
 const DEFAULT_TYPES = {
   clarifying:  { enabled: true,  weight: 1.0 },
@@ -9,6 +9,31 @@ const DEFAULT_TYPES = {
   opportunity: { enabled: false, weight: 0.5 },
   budget:      { enabled: true,  weight: 1.0 },
   challenging: { enabled: false, weight: 0.8 },
+};
+
+// Named profiles — switchable mid-meeting via /profile <name> (Telegram) or the header dropdown.
+const PROFILES = {
+  default: DEFAULT_TYPES,
+  challenging: {
+    clarifying: { enabled: false, weight: 1.0 }, risk: { enabled: true, weight: 1.2 },
+    ownership: { enabled: false, weight: 1.0 }, opportunity: { enabled: false, weight: 0.5 },
+    budget: { enabled: false, weight: 1.0 }, challenging: { enabled: true, weight: 1.4 },
+  },
+  clarifying: {
+    clarifying: { enabled: true, weight: 1.4 }, risk: { enabled: false, weight: 1.2 },
+    ownership: { enabled: true, weight: 1.0 }, opportunity: { enabled: false, weight: 0.5 },
+    budget: { enabled: false, weight: 1.0 }, challenging: { enabled: false, weight: 0.8 },
+  },
+  risk: {
+    clarifying: { enabled: false, weight: 1.0 }, risk: { enabled: true, weight: 1.5 },
+    ownership: { enabled: true, weight: 1.0 }, opportunity: { enabled: false, weight: 0.5 },
+    budget: { enabled: true, weight: 1.1 }, challenging: { enabled: false, weight: 0.8 },
+  },
+  'budget-review': {
+    clarifying: { enabled: true, weight: 1.0 }, risk: { enabled: true, weight: 1.1 },
+    ownership: { enabled: true, weight: 1.0 }, opportunity: { enabled: false, weight: 0.5 },
+    budget: { enabled: true, weight: 1.5 }, challenging: { enabled: false, weight: 0.8 },
+  },
 };
 
 // Realistic demo meeting: topic shifts + unresolved threads + a moderator cue at the end.
@@ -28,11 +53,13 @@ const DEMO_SCRIPT = [
 function seed(db) {
   const now = new Date().toISOString();
 
-  // Default profile
-  const prof = db.prepare('SELECT id FROM profiles WHERE name = ?').get('default');
-  if (!prof) {
-    db.prepare('INSERT INTO profiles (name, types_json, is_default) VALUES (?,?,1)')
-      .run('default', JSON.stringify(DEFAULT_TYPES));
+  // Named profiles (idempotent)
+  for (const [name, types] of Object.entries(PROFILES)) {
+    const p = db.prepare('SELECT id FROM profiles WHERE name = ?').get(name);
+    if (!p) {
+      db.prepare('INSERT INTO profiles (name, types_json, is_default) VALUES (?,?,?)')
+        .run(name, JSON.stringify(types), name === 'default' ? 1 : 0);
+    }
   }
 
   // A meeting to work in
@@ -62,4 +89,4 @@ if (require.main === module) {
   db.close();
 }
 
-module.exports = { seed, DEFAULT_TYPES, DEMO_SCRIPT };
+module.exports = { seed, DEFAULT_TYPES, PROFILES, DEMO_SCRIPT };

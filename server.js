@@ -39,7 +39,15 @@ function curMeetingId() {
 // ---- REST API ----
 app.get('/api/health', (req, res) => res.json({ ok: true, app: 'quess', meetingId: curMeetingId() }));
 
-app.get('/api/state', (req, res) => res.json(engine.getSnapshot(db)));
+app.get('/api/state', (req, res) => {
+  const s = engine.getSnapshot(db);
+  s.system = {
+    llm: !!(process.env.LLM_API_KEY || process.env.DEEPSEEK_API_KEY || process.env.OPENAI_API_KEY),
+    stt: stt.config(),
+    telegram: !!process.env.TELEGRAM_BOT_TOKEN,
+  };
+  res.json(s);
+});
 
 app.get('/api/demo-script', (req, res) => res.json({ script: DEMO_SCRIPT }));
 
@@ -88,7 +96,27 @@ app.post('/api/questions/:id/status', (req, res) => {
 
 app.get('/api/questions', (req, res) => res.json({ questions: engine.getQueue(db, curMeetingId()) }));
 
-app.get('/api/profiles', (req, res) => res.json({ profiles: db.prepare('SELECT name, types_json, is_default FROM profiles').all() }));
+app.get('/api/profiles', (req, res) => res.json({ profiles: engine.getProfiles(db) }));
+
+app.post('/api/profiles', (req, res) => {
+  const { name, types } = req.body || {};
+  if (!name || !types || typeof types !== 'object') return res.status(400).json({ error: 'name + types object required' });
+  if (db.prepare('SELECT name FROM profiles WHERE name = ?').get(name)) return res.status(409).json({ error: 'profile exists' });
+  const clean = {};
+  for (const t of Object.keys(engine.DEFAULT_TYPES)) {
+    clean[t] = { enabled: !!(types[t] && types[t].enabled), weight: Number(types[t] && types[t].weight) || engine.DEFAULT_TYPES[t].weight };
+  }
+  db.prepare('INSERT INTO profiles (name, types_json, is_default) VALUES (?,?,0)').run(name, JSON.stringify(clean));
+  res.json({ ok: true, name, types: clean });
+});
+
+app.put('/api/profile/activate', (req, res) => {
+  const name = String((req.body && req.body.name) || '');
+  if (!engine.setActiveProfile(db, name)) return res.status(404).json({ error: 'no such profile' });
+  const types = engine.getActiveTypes(db);
+  broadcast({ type: 'profile', data: { name, types } });
+  res.json({ ok: true, name, types });
+});
 
 app.put('/api/focus', (req, res) => {
   const { types } = req.body || {};
@@ -114,12 +142,55 @@ app.post('/api/meeting', (req, res) => {
   res.json({ ok: true, meetingId: newId });
 });
 
+app.get('/api/meetings', (req, res) => {
+  const rows = db.prepare('SELECT * FROM meetings ORDER BY id DESC').all();
+  res.json({
+    meetings: rows.map((m) => ({
+      ...m,
+      questions: db.prepare('SELECT COUNT(*) AS c FROM questions WHERE meeting_id = ?').get(m.id).c,
+      lines: db.prepare('SELECT COUNT(*) AS c FROM transcript WHERE meeting_id = ?').get(m.id).c,
+    })),
+  });
+});
+
+app.post('/api/meeting/:id/switch', (req, res) => {
+  const id = Number(req.params.id);
+  if (!db.prepare('SELECT id FROM meetings WHERE id = ?').get(id)) return res.status(404).json({ error: 'no such meeting' });
+  engine.setSetting(db, 'current_meeting_id', String(id));
+  broadcast({ type: 'meeting', data: { id } });
+  res.json({ ok: true, meetingId: id });
+});
+
 app.post('/api/settings', (req, res) => {
   const { auto_post, cue_k } = req.body || {};
   if (auto_post !== undefined) { engine.setSetting(db, 'auto_post', auto_post ? '1' : '0'); }
   if (cue_k !== undefined) { engine.setSetting(db, 'cue_k', String(Number(cue_k) || 3)); }
   broadcast({ type: 'settings', data: { auto_post: engine.getSetting(db, 'auto_post', '1') === '1', cue_k: Number(engine.getSetting(db, 'cue_k', '3')) } });
   res.json({ ok: true });
+});
+
+app.get('/api/export', (req, res) => {
+  const mid = curMeetingId();
+  const meeting = db.prepare('SELECT * FROM meetings WHERE id = ?').get(mid);
+  const transcript = db.prepare('SELECT ts, speaker, text, topic_shift, unresolved FROM transcript WHERE meeting_id = ? ORDER BY id').all(mid);
+  const questions = db.prepare('SELECT * FROM questions WHERE meeting_id = ? ORDER BY priority DESC').all(mid);
+  res.set('Content-Disposition', `attachment; filename="quess-meeting-${mid}.json"`);
+  res.json({ exported_at: new Date().toISOString(), meeting, transcript, questions, topics: engine.getTopics(db, mid) });
+});
+
+app.get('/api/export.md', (req, res) => {
+  const mid = curMeetingId();
+  const meeting = db.prepare('SELECT * FROM meetings WHERE id = ?').get(mid) || {};
+  const transcript = db.prepare('SELECT speaker, text FROM transcript WHERE meeting_id = ? ORDER BY id').all(mid);
+  const questions = db.prepare('SELECT * FROM questions WHERE meeting_id = ? ORDER BY priority DESC').all(mid);
+  const lines = [`# ${meeting.title || 'Meeting'}`, ''];
+  lines.push('## Questions (ranked)');
+  for (const q of questions) lines.push(`- [${q.priority}] **${engine.QUESTION_TYPES[q.type].label}** ${q.text}${q.status === 'surfaced' ? ' *(surfaced)*' : ''}`);
+  lines.push('', '## Transcript');
+  for (const t of transcript) lines.push(`**${t.speaker}:** ${t.text}`);
+  res.set('Content-Type', 'text/markdown; charset=utf-8');
+  res.set('Content-Disposition', `attachment; filename="quess-meeting-${mid}.md"`);
+  res.send(lines.join('\n'));
 });
 
 // ---- Speech-to-text (paid backends: Deepgram / OpenAI Whisper) ----

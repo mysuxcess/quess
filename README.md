@@ -29,6 +29,16 @@ prompt template; the weight feeds the priority score alongside "recurring / unre
 }
 ```
 
+## Profiles, meetings & export
+Five named profiles are seeded (`default`, `challenging`, `clarifying`, `risk`, `budget-review`).
+Switch mid-meeting from the header dropdown, or in Telegram with `/profile challenging`. Each profile
+is the same `types` object with different weights/enables, so "challenging mode" for a budget review or
+"clarifying" for a technical walkthrough is one command.
+
+Meetings are persisted — switch between them via the header dropdown (or `/api/meetings` +
+`POST /api/meeting/:id/switch`). Export the current meeting as Markdown (`/api/export.md`, "Export"
+button) or JSON (`/api/export`).
+
 ## Run it
 ```bash
 cd ~/Desktop/quess
@@ -48,7 +58,7 @@ ordering, (type,topic) dedupe, and profile switching.
 **Live tests:**
 - **Dashboard** — hit **Simulate meeting**, then **Trigger cue**; toggle types in the sidebar and watch re-ranking.
 - **API** — `curl localhost:4200/api/state | jq .queue`, or `curl -X POST localhost:4200/api/ingest -d '{"speaker":"Moderator","text":"Any questions?"}'`.
-- **Telegram** — set `TELEGRAM_BOT_TOKEN`, restart, then in the chat: `/feed Moderator: The deadline slipped`, `/queue`, `/focus risk,ownership`, `/ask`.
+- **Telegram** — set `TELEGRAM_BOT_TOKEN`, restart, then in the chat: `/feed Moderator: The deadline slipped`, `/queue`, `/focus risk,ownership`, `/profile challenging`, `/ask`.
 - **LLM** — set `LLM_API_KEY`, restart, and compare generated questions against the heuristic baseline.
 
 ## Go live on Telegram

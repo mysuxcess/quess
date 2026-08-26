@@ -86,9 +86,24 @@ class QuessBot {
         return reply('Focus set to: ' + chosen.map((t) => this.engine.QUESTION_TYPES[t].label).join(', '));
       }
       if (cmd === '/profiles') {
-        const profiles = this.db.prepare('SELECT name, types_json, is_default FROM profiles').all()
-          .map((p) => `${p.is_default ? '★ ' : ''}${p.name}`);
-        return reply('<b>Profiles</b>\n' + profiles.join('\n'));
+        const active = this.engine.getSetting(this.db, 'active_profile', 'default');
+        const profiles = this.db.prepare('SELECT name, is_default FROM profiles ORDER BY is_default DESC, name').all()
+          .map((p) => `${p.is_default ? '★ ' : ''}${p.name}${p.name === active ? ' (active)' : ''}`);
+        return reply('<b>Profiles</b>\n' + profiles.join('\n') + '\n\nSwitch: <code>/profile challenging</code>');
+      }
+      if (cmd === '/profile') {
+        if (!arg) {
+          const active = this.engine.getSetting(this.db, 'active_profile', 'default');
+          const profiles = this.db.prepare('SELECT name, is_default FROM profiles ORDER BY is_default DESC, name').all()
+            .map((p) => `${p.is_default ? '★ ' : ''}${p.name}${p.name === active ? ' (active)' : ''}`);
+          return reply('<b>Profiles</b>\n' + profiles.join('\n') + '\n\nSwitch: <code>/profile challenging</code>');
+        }
+        if (this.engine.setActiveProfile(this.db, arg)) {
+          const types = this.engine.getActiveTypes(this.db);
+          this.onEvent && this.onEvent('profile', { name: arg, types });
+          return reply('Active profile → <b>' + arg + '</b>');
+        }
+        return reply('No such profile: ' + arg + '. Use /profile to list.');
       }
       if (cmd === '/types') {
         const types = this.engine.getActiveTypes(this.db);

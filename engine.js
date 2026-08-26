@@ -181,6 +181,18 @@ function getActiveTypes(db) {
   return require('./db').parseJson(prof && prof.types_json, DEFAULT_TYPES);
 }
 
+function getProfiles(db) {
+  return db.prepare('SELECT name, types_json, is_default FROM profiles ORDER BY is_default DESC, name').all()
+    .map((p) => ({ name: p.name, types: require('./db').parseJson(p.types_json, DEFAULT_TYPES), is_default: !!p.is_default }));
+}
+
+function setActiveProfile(db, name) {
+  const exists = db.prepare('SELECT name FROM profiles WHERE name = ?').get(name);
+  if (!exists) return false;
+  setSetting(db, 'active_profile', name);
+  return true;
+}
+
 function getRecentLines(db, meetingId, minutes = 10, cap = 200) {
   const since = new Date(Date.now() - minutes * 60000).toISOString();
   return db.prepare(
@@ -422,8 +434,7 @@ function getSnapshot(db) {
   const queue = getQueue(db, meetingId);
   const recent = getRecentLines(db, meetingId);
   const topics = getTopics(db, meetingId);
-  const profiles = db.prepare('SELECT name, types_json, is_default FROM profiles').all()
-    .map((p) => ({ name: p.name, types: require('./db').parseJson(p.types_json, DEFAULT_TYPES), is_default: !!p.is_default }));
+  const profiles = getProfiles(db);
   const autoPost = getSetting(db, 'auto_post', '1') === '1';
   const cueK = Number(getSetting(db, 'cue_k', '3'));
   return { meetingId, meeting, activeProfile, types, queue, recent, topics, profiles, autoPost, cueK };
@@ -433,6 +444,6 @@ module.exports = {
   QUESTION_TYPES, DEFAULT_TYPES,
   normalize, extractKeywords, detectCue, detectUnresolved,
   buildContext, getRecentLines, getTopics, getActiveTypes,
-  getSetting, setSetting, getSnapshot, getQueue,
+  getSetting, setSetting, getSnapshot, getQueue, getProfiles, setActiveProfile,
   processLine, generateNow, triggerCue,
 };

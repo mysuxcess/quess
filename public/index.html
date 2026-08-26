@@ -137,9 +137,12 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
   <div class="breadcrumb"><b>victorsandy</b> / <b>quess</b> <span class="mono" style="color:var(--faint)">· live meeting</span></div>
   <div class="spacer"></div>
   <input class="search" id="search" placeholder="Filter questions…" oninput="renderQueue()">
+  <select id="meetingselect" onchange="switchMeeting(this.value)" title="Meeting"></select>
+  <select id="profileselect" onchange="activateProfile(this.value)" title="Question profile"></select>
   <span class="statuspill" id="statuspill"><span class="dot"></span><span id="statustxt">idle</span></span>
   <span class="tg" id="tgstatus">telegram —</span>
   <button class="btn" onclick="newMeeting()">New meeting</button>
+  <button class="btn" onclick="exportMeeting('md')">Export</button>
 </header>
 
 <nav class="subnav" id="subnav">
@@ -192,6 +195,14 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
       <div class="card">
         <h4>Active profile · <span id="profilename" class="gold">default</span></h4>
         <div class="inner" id="typelist"></div>
+      </div>
+      <div class="card">
+        <h4>System</h4>
+        <div class="inner">
+          <div class="kv"><span>LLM</span><b id="sys-llm">—</b></div>
+          <div class="kv"><span>STT</span><b id="sys-stt">—</b></div>
+          <div class="kv"><span>Telegram</span><b id="sys-tg">—</b></div>
+        </div>
       </div>
       <div class="card">
         <h4>Topics <span class="sub" style="text-transform:none;letter-spacing:0">(mention ×count)</span></h4>
@@ -260,6 +271,25 @@ function renderTopics(){
     el.appendChild(d);
   });
 }
+
+function renderSystem(){
+  const sys=S.system||{llm:false,stt:{deepgram:false,whisper:false},telegram:false};
+  document.getElementById('sys-llm').textContent = sys.llm ? 'connected' : 'heuristic';
+  document.getElementById('sys-stt').textContent = sys.stt.deepgram ? 'Deepgram' : (sys.stt.whisper ? 'Whisper' : 'none');
+  document.getElementById('sys-tg').textContent = sys.telegram ? 'connected' : 'disabled';
+  document.getElementById('tgstatus').textContent = 'telegram ' + (sys.telegram ? 'connected' : '—');
+}
+function renderProfileSelect(){
+  const el=document.getElementById('profileselect'); if(!S.profiles) return; el.innerHTML='';
+  S.profiles.forEach(p=>{ const o=document.createElement('option'); o.value=p.name; o.textContent=(p.is_default?'★ ':'')+p.name; if(p.name===S.activeProfile)o.selected=true; el.appendChild(o); });
+}
+function renderMeetingSelect(){
+  const el=document.getElementById('meetingselect'); if(!S.meetings) return; el.innerHTML='';
+  S.meetings.forEach(m=>{ const o=document.createElement('option'); o.value=m.id; o.textContent='#'+m.id+' '+(m.title||'').slice(0,28); if(m.id===S.meetingId)o.selected=true; el.appendChild(o); });
+}
+async function switchMeeting(id){ await j('POST','/api/meeting/'+id+'/switch'); refresh(); }
+async function activateProfile(name){ await j('PUT','/api/profile/activate',{name}); refresh(); }
+function exportMeeting(fmt){ window.open('/api/export'+(fmt==='md'?'.md':''),'_blank'); }
 function renderTranscript(){
   const el=document.getElementById('transcript'); el.innerHTML='';
   if(!S.recent.length){el.innerHTML='<div class="empty">Feed a line below, or run the demo.</div>';return;}
@@ -325,6 +355,7 @@ function renderAll(){
   document.getElementById('meetingtitle').textContent=S.meeting.title||'—';
   setStatus(S.meeting.status||'idle');
   renderTypes(); renderTopics(); renderTranscript(); renderQueue();
+  renderProfileSelect(); renderMeetingSelect(); renderSystem();
   document.getElementById('autopost').checked=S.autoPost;
   document.getElementById('cuek').value=S.cueK;
 }
@@ -332,6 +363,7 @@ function renderAll(){
 async function refresh(){
   const s=await j('GET','/api/state');
   Object.assign(S,s);
+  try { const m=await j('GET','/api/meetings'); S.meetings=m.meetings||[]; } catch(e){}
   renderAll();
 }
 async function feedLine(){

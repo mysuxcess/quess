@@ -73,6 +73,14 @@ async function assertRejects(fn, code, msg) {
   assert(after.risk.enabled && after.challenging.enabled && !after.budget.enabled, 'focus flips types');
   assert(before.budget.enabled === true, 'default profile has budget on');
 
+  section('profiles');
+  const profiles = engine.getProfiles(db);
+  assert(profiles.length >= 5, `seeded 5 named profiles (got ${profiles.length})`);
+  assert(engine.setActiveProfile(db, 'challenging'), 'activate profile: challenging');
+  assert(engine.getSetting(db, 'active_profile', 'default') === 'challenging', 'active profile switched');
+  assert(engine.getActiveTypes(db).challenging.enabled === true, 'challenging profile enables challenging type');
+  assert(engine.setActiveProfile(db, 'default'), 'activate back to default');
+
   section('stt backend');
   const stt = require('../stt');
   const cfg = stt.config();
