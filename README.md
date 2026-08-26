@@ -76,5 +76,19 @@ moderator cue exactly like typed lines.
 
 - Put the mic near the speaker, or — for a remote call happening on this same machine — route the
   call's audio to the mic input (Windows: "Stereo Mix" or a virtual audio cable).
-- For production-grade STT (speaker diarization, accent robustness), swap the browser recognizer for a
-  Deepgram/AssemblyAI/Whisper backend; the downstream pipeline is unchanged.
+- For production-grade STT (speaker diarization, accent robustness), use the paid backend below instead
+  of the browser recognizer — the downstream pipeline is unchanged.
+
+## Speech-to-text (paid backends)
+The **🔴 Record (STT)** button streams mic audio (MediaRecorder, any browser) to `/api/stt`, which
+auto-dispatches to the configured engine:
+
+- **Deepgram** (`DEEPGRAM_API_KEY`) — nova-2 + smart formatting; the recommended live-meeting engine.
+- **OpenAI Whisper** (`OPENAI_API_KEY`, optional `WHISPER_MODEL`) — chunked; use if you already have an OpenAI key.
+
+```bash
+export DEEPGRAM_API_KEY=...   # or OPENAI_API_KEY=...
+```
+
+Audio is sent as ~2.5s opus/webm chunks and each transcript is fed straight into the question pipeline.
+Both 🎙 Listen (free Web Speech API, Chrome/Edge) and 🔴 Record (paid STT, any browser) drive the same engine.

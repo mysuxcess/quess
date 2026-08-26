@@ -4,6 +4,7 @@ const express = require('express');
 const { createDb } = require('./db');
 const { seed, DEMO_SCRIPT } = require('./seed');
 const engine = require('./engine');
+const stt = require('./stt');
 const { QuessBot } = require('./telegram');
 
 const PORT = process.env.PORT || 4200;
@@ -119,6 +120,36 @@ app.post('/api/settings', (req, res) => {
   if (cue_k !== undefined) { engine.setSetting(db, 'cue_k', String(Number(cue_k) || 3)); }
   broadcast({ type: 'settings', data: { auto_post: engine.getSetting(db, 'auto_post', '1') === '1', cue_k: Number(engine.getSetting(db, 'cue_k', '3')) } });
   res.json({ ok: true });
+});
+
+// ---- Speech-to-text (paid backends: Deepgram / OpenAI Whisper) ----
+app.get('/api/stt/config', (req, res) => res.json(stt.config()));
+
+app.post('/api/stt', express.raw({ type: ['audio/webm', 'audio/ogg', 'audio/wav', 'audio/mp4', 'audio/mpeg', 'application/octet-stream'], limit: '12mb' }), async (req, res) => {
+  try {
+    if (!req.body || !req.body.length) return res.status(400).json({ error: 'no audio received' });
+    const mime = req.headers['content-type'] || 'audio/webm';
+    const r = await stt.transcribe(Buffer.from(req.body), mime);
+    // Feed the transcript straight into the question pipeline.
+    const mid = curMeetingId();
+    if (r.text) {
+      const proc = engine.processLine(db, mid, 'Mic', r.text);
+      db.prepare('UPDATE meetings SET status = ? WHERE id = ?').run('live', mid);
+      broadcast({ type: 'transcript', data: proc });
+      if (proc.cue) {
+        const surfaced = engine.triggerCue(db, mid, Number(engine.getSetting(db, 'cue_k', '3')));
+        broadcast({ type: 'cue', data: { surfaced } });
+        maybeAutoPost(surfaced);
+      } else if (proc.shift || proc.unresolved) {
+        const created = await engine.generateNow(db, mid);
+        broadcast({ type: 'questions', data: { created } });
+      }
+    }
+    res.json({ ok: true, transcript: r.text, confidence: r.confidence, engine: r.engine });
+  } catch (e) {
+    if (e.code === 'NO_STT') return res.status(503).json({ error: 'No STT backend configured — set DEEPGRAM_API_KEY or OPENAI_API_KEY in .env and restart.' });
+    res.status(502).json({ error: 'STT failed: ' + e.message });
+  }
 });
 
 // ---- Telegram auto-post ----

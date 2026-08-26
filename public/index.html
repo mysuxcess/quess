@@ -172,6 +172,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
       <div class="actions-row">
         <button class="btn gold" id="simbtn" onclick="simulate()">▶ Simulate meeting</button>
         <button class="btn gold" id="listenbtn" onclick="toggleListen()">🎙 Listen</button>
+        <button class="btn gold" id="recordbtn" onclick="toggleRecord()" disabled title="No STT key set">🔴 Record (STT)</button>
         <button class="btn" onclick="feedLine()">Feed line</button>
         <button class="btn" onclick="triggerCue()">Trigger cue</button>
         <button class="btn" onclick="forceGenerate()">Generate</button>
@@ -374,7 +375,7 @@ function connect(){
 }
 async function refreshTopics(){ const s=await j('GET','/api/state'); S.topics=s.topics; renderTopics(); }
 
-refresh().then(connect);
+refresh().then(() => { connect(); loadSttConfig(); });
 
 // --- live mic capture (Web Speech API — Chrome/Edge) ---
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -425,6 +426,57 @@ function stopListen() {
   const b = document.getElementById('listenbtn');
   b.classList.remove('active'); b.textContent = '🎙 Listen';
   if (recog) { try { recog.stop(); } catch (_) {} }
+  const cap = document.getElementById('listencap');
+  cap.textContent = ''; cap.classList.add('hidden');
+}
+
+// --- paid-STT record path (any browser; needs DEEPGRAM_API_KEY or OPENAI_API_KEY) ---
+let mediaRec = null, recording = false, sttCfg = { deepgram: false, whisper: false };
+
+async function loadSttConfig() {
+  try { sttCfg = await j('GET', '/api/stt/config'); } catch (e) { return; }
+  const b = document.getElementById('recordbtn');
+  if (sttCfg.deepgram || sttCfg.whisper) {
+    b.disabled = false;
+    b.title = sttCfg.deepgram ? 'Deepgram streaming STT' : 'OpenAI Whisper STT';
+  } else {
+    b.disabled = true;
+    b.title = 'No STT key set — set DEEPGRAM_API_KEY or OPENAI_API_KEY in .env and restart';
+  }
+}
+
+async function toggleRecord() {
+  if (recording) { stopRecord(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { alert('Recording needs a browser with MediaRecorder (any modern browser).'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { alert('Microphone access denied — allow the mic in your browser.'); return; }
+  recording = true;
+  const b = document.getElementById('recordbtn');
+  b.classList.add('active'); b.textContent = '⏹ Stop';
+  const cap = document.getElementById('listencap');
+  cap.classList.remove('hidden'); cap.textContent = '🎙 streaming to STT…';
+
+  const mime = 'audio/webm;codecs=opus';
+  mediaRec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported(mime) ? mime : '' });
+  mediaRec.ondataavailable = async (e) => {
+    if (!e.data || e.data.size < 200) return;
+    try {
+      const r = await fetch('/api/stt', { method: 'POST', headers: { 'Content-Type': e.data.type || 'audio/webm' }, body: e.data });
+      const jr = await r.json();
+      if (jr && jr.transcript) cap.textContent = '🎙 ' + jr.transcript;
+      else if (jr && jr.error) cap.textContent = '⚠ ' + jr.error;
+    } catch (err) { /* transient — next chunk retries */ }
+  };
+  mediaRec.start(2500); // ~2.5s chunks
+}
+
+function stopRecord() {
+  recording = false;
+  const b = document.getElementById('recordbtn');
+  b.classList.remove('active'); b.textContent = '🔴 Record (STT)';
+  if (mediaRec && mediaRec.state !== 'inactive') { try { mediaRec.stop(); } catch (_) {} }
+  if (mediaRec && mediaRec.stream) mediaRec.stream.getTracks().forEach((t) => t.stop());
   const cap = document.getElementById('listencap');
   cap.textContent = ''; cap.classList.add('hidden');
 }

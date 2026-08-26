@@ -12,6 +12,10 @@ const engine = require('../engine');
 let passed = 0;
 function assert(cond, msg) { if (!cond) throw new Error('ASSERT FAILED: ' + msg); passed++; }
 function section(name) { console.log('\n· ' + name); }
+async function assertRejects(fn, code, msg) {
+  try { await fn(); } catch (e) { assert(e.code === code, msg); return; }
+  assert(false, msg + ' (did not reject)');
+}
 
 (async () => {
   const dbPath = path.join(os.tmpdir(), `quess-test-${Date.now()}.db`);
@@ -68,6 +72,15 @@ function section(name) { console.log('\n· ' + name); }
   const after = engine.getActiveTypes(db);
   assert(after.risk.enabled && after.challenging.enabled && !after.budget.enabled, 'focus flips types');
   assert(before.budget.enabled === true, 'default profile has budget on');
+
+  section('stt backend');
+  const stt = require('../stt');
+  const cfg = stt.config();
+  assert(cfg && typeof cfg.deepgram === 'boolean', 'stt config exposes deepgram flag');
+  assert(typeof cfg.whisper === 'boolean', 'stt config exposes whisper flag');
+  if (!cfg.deepgram && !cfg.whisper) {
+    await assertRejects(() => stt.transcribe(Buffer.from([0, 1, 2]), 'audio/webm'), 'NO_STT', 'transcribe rejects NO_STT without a key');
+  }
 
   db.close();
   for (const f of [dbPath, `${dbPath}-wal`, `${dbPath}-shm`]) { try { fs.unlinkSync(f); } catch {} }
