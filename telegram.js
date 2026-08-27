@@ -101,7 +101,12 @@ class QuessBot {
         if (this.engine.setActiveProfile(this.db, arg)) {
           const types = this.engine.getActiveTypes(this.db);
           this.onEvent && this.onEvent('profile', { name: arg, types });
-          return reply('Active profile → <b>' + arg + '</b>');
+          const mid = Number(this.engine.getSetting(this.db, 'current_meeting_id', '1'));
+          this.engine.clearPending(this.db, mid);
+          this.engine.generateNow(this.db, mid, true).then((created) => {
+            this.onEvent && this.onEvent('questions', { created });
+          });
+          return reply('Active profile → <b>' + arg + '</b> — questions regenerated for this context.');
         }
         return reply('No such profile: ' + arg + '. Use /profile to list.');
       }

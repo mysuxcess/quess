@@ -81,6 +81,12 @@ async function assertRejects(fn, code, msg) {
   assert(engine.getActiveTypes(db).challenging.enabled === true, 'challenging profile enables challenging type');
   assert(engine.setActiveProfile(db, 'default'), 'activate back to default');
 
+  section('profile regeneration');
+  const r2 = db.prepare('INSERT INTO meetings (title, status, created_at) VALUES (?,?,?)').run('Empty', 'idle', new Date().toISOString());
+  assert((await engine.generateNow(db, Number(r2.lastInsertRowid), true)).length === 0, 'no questions generated from empty context');
+  engine.clearPending(db, meetingId);
+  assert(db.prepare("SELECT COUNT(*) AS c FROM questions WHERE meeting_id = ? AND status = 'pending'").get(meetingId).c === 0, 'clearPending removes pending questions');
+
   section('stt backend');
   const stt = require('../stt');
   const cfg = stt.config();

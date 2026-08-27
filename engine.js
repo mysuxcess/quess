@@ -357,6 +357,7 @@ function processLine(db, meetingId, speaker, text, ts = new Date().toISOString()
 
 async function generateNow(db, meetingId, force = false) {
   const ctx = buildContext(db, meetingId);
+  if (!ctx.recent.length) return []; // nothing to ask about yet — wait for transcript
   const nowMs = Date.now();
   const last = lastGenAt.get(meetingId) || 0;
   const topicCovered = ctx.activeTopic
@@ -393,6 +394,10 @@ async function generateNow(db, meetingId, force = false) {
     created.push({ id, text: c.text, type: c.type, weight, priority, signals, status: 'pending', topic });
   }
   return created;
+}
+
+function clearPending(db, meetingId) {
+  db.prepare("DELETE FROM questions WHERE meeting_id = ? AND status = 'pending'").run(meetingId);
 }
 
 function getQueue(db, meetingId) {
@@ -445,5 +450,5 @@ module.exports = {
   normalize, extractKeywords, detectCue, detectUnresolved,
   buildContext, getRecentLines, getTopics, getActiveTypes,
   getSetting, setSetting, getSnapshot, getQueue, getProfiles, setActiveProfile,
-  processLine, generateNow, triggerCue,
+  processLine, generateNow, clearPending, triggerCue,
 };

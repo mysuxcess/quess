@@ -115,6 +115,12 @@ app.put('/api/profile/activate', (req, res) => {
   if (!engine.setActiveProfile(db, name)) return res.status(404).json({ error: 'no such profile' });
   const types = engine.getActiveTypes(db);
   broadcast({ type: 'profile', data: { name, types } });
+  // regenerate the board under the new profile so the switch is felt immediately
+  const mid = curMeetingId();
+  engine.clearPending(db, mid);
+  engine.generateNow(db, mid, true).then((created) => {
+    if (created.length) broadcast({ type: 'questions', data: { created } });
+  });
   res.json({ ok: true, name, types });
 });
 
