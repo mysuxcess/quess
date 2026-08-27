@@ -5,6 +5,20 @@
 
 const TELEGRAM_API = 'https://api.telegram.org';
 
+// Speaker attribution — honors forwarded messages so a locked group can be
+// mirrored into a private bot chat by forwarding its messages.
+function senderName(msg) {
+  const fo = msg.forward_origin;
+  if (fo) {
+    if (fo.sender_user_name) return fo.sender_user_name;
+    if (fo.sender_user && fo.sender_user.first_name) return fo.sender_user.first_name;
+    if (fo.chat && fo.chat.title) return fo.chat.title;
+  }
+  if (msg.forward_from && msg.forward_from.first_name) return msg.forward_from.first_name;
+  if (msg.from) return msg.from.first_name || msg.from.username || 'Meeting';
+  return 'Meeting';
+}
+
 class QuessBot {
   constructor({ db, engine, onEvent }) {
     this.db = db;
@@ -157,7 +171,8 @@ class QuessBot {
     }
 
     // Plain text from the chat = live transcript feed (meeting-as-chat).
-    const sender = msg.from ? (msg.from.first_name || 'Meeting') : 'Meeting';
+    // Forwarded messages keep their original speaker's name.
+    const sender = senderName(msg);
     return this.ingestLine(meetingId, sender, text, reply);
   }
 

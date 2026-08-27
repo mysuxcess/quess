@@ -71,6 +71,12 @@ channel**, not the audio source (the audio path is a separate mic/STT companion,
    type plain text — every message is treated as a transcript line. `/focus risk,ownership` flips
    profile mid-meeting; `/ask` forces the cue; `/queue` shows the ranked list.
 
+**Locked group / can't add the bot?** No problem — the bot doesn't need to be *in* the meeting group.
+Message it in a **private DM** instead (any chat works), and mirror the meeting to it: forward the
+group's messages (they keep their original speaker's name), or type `/feed Name: text`. The
+questions appear in that chat and on the dashboard. The dashboard alone is fully self-sufficient —
+the bot is just the "push questions into a chat" channel.
+
 ## Optional: real LLM (defaults to the built-in heuristic generator)
 ```bash
 export LLM_API_KEY=...            # any OpenAI-compatible key (DeepSeek/OpenAI)
