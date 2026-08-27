@@ -23,12 +23,21 @@ class QuessBot {
   constructor({ db, engine, onEvent }) {
     this.db = db;
     this.engine = engine;
-    this.onEvent = onEvent; // (type, payload) => server broadcast hook
+    this.onEvent = onEvent;
     this.token = process.env.TELEGRAM_BOT_TOKEN || '';
     this.enabled = !!this.token;
     this.offset = 0;
     this.running = false;
     this.lastUpdateTs = 0;
+  }
+
+  // The bot is private: it only serves the owner. OWNER_TELEGRAM_ID env overrides;
+  // otherwise the first user to message it claims ownership and it locks to them.
+  ownerId() {
+    const env = process.env.OWNER_TELEGRAM_ID;
+    if (env) return Number(env);
+    const s = this.engine.getSetting(this.db, 'owner_telegram_id', '');
+    return s ? Number(s) : null;
   }
 
   api(method, body) {
@@ -58,6 +67,14 @@ class QuessBot {
     if (!msg || !msg.text) return;
     const chatId = msg.chat.id;
     const text = msg.text.trim();
+    // Private bot: only the owner may use it. First contact claims ownership.
+    const fromId = msg.from ? msg.from.id : null;
+    const owner = this.ownerId();
+    if (owner && fromId && fromId !== owner) return; // outsider — silently ignored
+    if (!owner && fromId) {
+      this.engine.setSetting(this.db, 'owner_telegram_id', String(fromId));
+      console.log('[quess:telegram] owner claimed:', fromId);
+    }
     const reply = (s) => this.send(chatId, s);
     const meetingId = Number(this.engine.getSetting(this.db, 'current_meeting_id', '1'));
 

@@ -327,7 +327,7 @@ async function loadTelegramStatus(){
     chat.textContent = s.chat && s.chat.title ? (`${s.chat.type || 'chat'}: ${s.chat.title}`) : ('Chat ' + (s.chat && s.chat.id));
   } else {
     dot.className='tg-dot'; st.textContent='Telegram not connected';
-    chat.textContent = 'Message @suxcessful_bot (any chat — private DM works) and send /start.';
+    chat.textContent = 'Message @suxcessful_bot once — it locks to you (owner-only). Then /start.';
   }
 }
 function enter(){ document.getElementById('splash').classList.add('gone'); }
