@@ -21,6 +21,26 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 .mono{font-family:var(--mono)}
 .gold{color:var(--gold)}
 
+/* login splash */
+.splash{position:fixed;inset:0;background:#000;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center;transition:opacity .5s ease}
+.splash.gone{opacity:0;pointer-events:none}
+.hex-stage{perspective:1000px;display:flex;align-items:center;justify-content:center;height:205px}
+.hex-tilt{transform-style:preserve-3d;animation:tilt 7s ease-in-out infinite}
+.hex-spin{animation:spin 8s linear infinite}
+.hex{width:150px;height:172px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:conic-gradient(from 0deg,#d4a843,#ff6ec4,#58a6ff,#3fb950,#f85149,#d4a843);animation:pulse 2.6s ease-in-out infinite}
+@keyframes spin{to{filter:hue-rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 16px rgba(212,168,67,.5))}50%{transform:scale(1.08);filter:drop-shadow(0 0 48px rgba(212,168,67,.95))}}
+@keyframes tilt{0%,100%{transform:rotateX(12deg) rotateY(0deg)}25%{transform:rotateX(6deg) rotateY(16deg)}50%{transform:rotateX(-10deg) rotateY(0deg)}75%{transform:rotateX(2deg) rotateY(-16deg)}}
+.brand-login{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.brand-login .mark{color:var(--gold)}
+.tagline{color:var(--muted);font-size:15px}
+.tg-card{border:1px solid var(--border-2);border-radius:12px;background:var(--panel);padding:16px 22px;min-width:300px;max-width:440px;width:100%}
+.tg-row{display:flex;align-items:center;gap:9px;font-size:15px}
+.tg-dot{width:10px;height:10px;border-radius:50%;background:var(--faint);flex-shrink:0}
+.tg-dot.on{background:#3fb950;box-shadow:0 0 10px #3fb950}
+.tg-chat{color:var(--muted);font-size:13px;margin-top:6px;text-align:left;font-family:var(--mono)}
+.enter{margin-top:4px;font-size:16px;padding:11px 38px}
+
 /* header */
 .topbar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#010409;border-bottom:1px solid var(--border);flex-wrap:wrap}
 .brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
@@ -84,6 +104,19 @@ main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
 </style>
 </head>
 <body>
+
+<div class="splash" id="splash">
+  <div class="hex-stage">
+    <div class="hex-tilt"><div class="hex-spin"><div class="hex"></div></div></div>
+  </div>
+  <div class="brand-login"><span class="mark">◈</span> quess</div>
+  <div class="tagline">Live meeting questions — ready when they're asked.</div>
+  <div class="tg-card">
+    <div class="tg-row"><span class="tg-dot" id="tgdot"></span><b id="tgstatus">Checking Telegram…</b></div>
+    <div class="tg-chat" id="tgchat"></div>
+  </div>
+  <button class="btn gold enter" id="enterbtn" onclick="enter()">Enter →</button>
+</div>
 
 <header class="topbar">
   <div class="brand"><span class="mark">◈</span>quess</div>
@@ -284,6 +317,22 @@ function connect(){
 }
 
 refresh().then(()=>{ connect(); loadSttConfig(); });
+
+// --- login splash ---
+async function loadTelegramStatus(){
+  let s; try{ s=await j('GET','/api/telegram/status'); }catch(e){ return; }
+  const dot=document.getElementById('tgdot'), st=document.getElementById('tgstatus'), chat=document.getElementById('tgchat');
+  if(s.connected){
+    dot.className='tg-dot on'; st.textContent='Telegram connected';
+    chat.textContent = s.chat && s.chat.title ? (`${s.chat.type || 'chat'}: ${s.chat.title}`) : ('Chat ' + (s.chat && s.chat.id));
+  } else {
+    dot.className='tg-dot'; st.textContent='Telegram not connected';
+    chat.textContent = 'Add @suxcessful_bot to your meeting group, then send /start.';
+  }
+}
+function enter(){ document.getElementById('splash').classList.add('gone'); }
+loadTelegramStatus();
+setInterval(loadTelegramStatus, 8000);
 </script>
 </body>
 </html>

@@ -39,6 +39,19 @@ function curMeetingId() {
 // ---- REST API ----
 app.get('/api/health', (req, res) => res.json({ ok: true, app: 'quess', meetingId: curMeetingId() }));
 
+app.get('/api/telegram/status', (req, res) => {
+  const chatId = engine.getSetting(db, 'telegram_chat_id', '');
+  res.json({
+    bot: !!process.env.TELEGRAM_BOT_TOKEN,
+    connected: !!chatId,
+    chat: chatId ? {
+      id: chatId,
+      title: engine.getSetting(db, 'telegram_chat_title', ''),
+      type: engine.getSetting(db, 'telegram_chat_type', ''),
+    } : null,
+  });
+});
+
 app.get('/api/state', (req, res) => {
   const s = engine.getSnapshot(db);
   s.system = {
@@ -255,8 +268,9 @@ const origHandle = bot.handleUpdate.bind(bot);
 bot.handleUpdate = async (upd) => {
   const msg = upd.message || upd.edited_message;
   if (msg && msg.chat && msg.chat.id) {
-    const known = engine.getSetting(db, 'telegram_chat_id', '');
-    if (!known) { engine.setSetting(db, 'telegram_chat_id', String(msg.chat.id)); }
+    engine.setSetting(db, 'telegram_chat_id', String(msg.chat.id));
+    if (msg.chat.title) engine.setSetting(db, 'telegram_chat_title', String(msg.chat.title));
+    if (msg.chat.type) engine.setSetting(db, 'telegram_chat_type', String(msg.chat.type));
   }
   return origHandle(upd);
 };
