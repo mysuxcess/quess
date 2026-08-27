@@ -9,229 +9,120 @@
   --bg:#000000; --panel:#0d1117; --panel-2:#161b22; --border:#21262d; --border-2:#30363d;
   --text:#e6edf3; --muted:#8b949e; --faint:#6e7681;
   --gold:#d4a843; --gold-2:#e0b85c; --gold-dim:rgba(212,168,67,.14);
-  --link:#58a6ff; --red:#f85149; --green:#3fb950; --purple:#a371f7; --orange:#d29922; --pink:#f778ba;
   --mono:ui-monospace,"Cascadia Code","Segoe UI Mono",Consolas,monospace;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-a{color:var(--link);text-decoration:none}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
 button{font:inherit;cursor:pointer}
-input,select{font:inherit;background:var(--panel-2);color:var(--text);border:1px solid var(--border-2);border-radius:6px;padding:5px 9px}
+input,select{font:inherit;background:var(--panel-2);color:var(--text);border:1px solid var(--border-2);border-radius:6px;padding:6px 10px}
 input:focus,select:focus{outline:none;border-color:var(--gold)}
 .hidden{display:none!important}
 .mono{font-family:var(--mono)}
 .gold{color:var(--gold)}
 
-/* top bar (GitHub-style) */
-.topbar{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#010409;border-bottom:1px solid var(--border)}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;color:var(--text)}
-.brand .mark{color:var(--gold);font-size:20px;line-height:1}
-.breadcrumb{color:var(--muted);font-size:14px}
-.breadcrumb b{color:var(--text);font-weight:600}
-.spacer{flex:1}
-.search{width:220px}
-.statuspill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid var(--border-2);color:var(--muted);white-space:nowrap}
+/* header */
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#010409;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.brand .mark{color:var(--gold);font-size:20px}
+.statuspill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 11px;border-radius:20px;border:1px solid var(--border-2);color:var(--muted)}
 .statuspill .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
-.statuspill.live .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
-.statuspill.live{color:var(--green);border-color:rgba(63,185,80,.4)}
+.statuspill.live{color:var(--green,#3fb950);border-color:rgba(63,185,80,.4)}
+.statuspill.live .dot{background:#3fb950;box-shadow:0 0 8px #3fb950}
 .statuspill.qmode{color:var(--gold);border-color:var(--gold)}
 .statuspill.qmode .dot{background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.tg{font-size:12px;color:var(--muted)}
-.btn{border:1px solid var(--border-2);background:var(--panel-2);color:var(--text);border-radius:6px;padding:5px 12px;font-size:13px;font-weight:600}
+.spacer{flex:1}
+.btn{border:1px solid var(--border-2);background:var(--panel-2);color:var(--text);border-radius:6px;padding:7px 14px;font-size:14px;font-weight:600}
 .btn:hover{border-color:var(--faint)}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#000}
 .btn.gold:hover{background:var(--gold-2)}
-.btn.danger{color:var(--red)}
-.btn.small{padding:3px 9px;font-size:12px}
+.btn.active{background:#f85149;border-color:#f85149;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 
-/* subnav */
-.subnav{display:flex;gap:2px;padding:0 20px;border-bottom:1px solid var(--border);background:var(--panel)}
-.tab{padding:10px 14px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;display:flex;gap:7px;align-items:center}
-.tab:hover{color:var(--text)}
-.tab.active{color:var(--text);border-bottom-color:var(--gold)}
-.tab .count{background:var(--border-2);color:var(--muted);border-radius:12px;font-size:11px;padding:0 7px;font-family:var(--mono)}
+/* main */
+main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
 
-/* banner */
-.banner{margin:14px 20px 0;padding:12px 16px;border:1px solid var(--gold);border-radius:8px;background:linear-gradient(180deg,rgba(212,168,67,.16),rgba(212,168,67,.05));display:flex;align-items:flex-start;gap:12px}
-.banner .big{font-weight:700;color:var(--gold);font-size:14px}
-.banner ol{margin:6px 0 0;padding-left:18px}
-.banner li{margin:3px 0}
-.banner .qtype{font-family:var(--mono);font-size:11px;color:var(--gold-2)}
+/* question mode banner */
+.qmode{margin:0 0 14px;padding:14px 18px;border:1px solid var(--gold);border-radius:10px;background:linear-gradient(180deg,rgba(212,168,67,.18),rgba(212,168,67,.05));font-size:17px;font-weight:700;color:var(--gold);text-align:center;animation:pulse 1.6s infinite}
+.qmode .sub{font-size:13px;font-weight:400;color:var(--gold-2);display:block;margin-top:2px}
 
-/* grid */
-.grid{display:grid;grid-template-columns:320px 1fr 340px;gap:0;height:calc(100vh - 104px);min-height:520px}
-.col{border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
-.col:last-child{border-right:none}
-.colhead{padding:11px 16px;font-size:13px;font-weight:700;border-bottom:1px solid var(--border);background:var(--panel);display:flex;align-items:center;gap:8px;flex-shrink:0}
-.colhead .sub{font-weight:400;color:var(--muted);font-size:12px}
+/* question board */
+.board-title{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:700}
+.qcard{display:flex;gap:14px;padding:16px 18px;border:1px solid var(--border);border-radius:12px;background:var(--panel);margin-bottom:10px}
+.qcard.first{border-color:var(--gold);background:linear-gradient(180deg,rgba(212,168,67,.09),var(--panel))}
+.qcard.surfaced{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.qrank{font-family:var(--mono);font-size:22px;color:var(--gold);font-weight:700;min-width:30px;padding-top:2px}
+.qbody{flex:1;min-width:0}
+.qmeta{display:flex;gap:8px;align-items:center;margin-bottom:5px}
+.label{font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;border:1px solid;font-family:var(--mono)}
+.ask-badge{font-size:10px;font-weight:800;padding:2px 9px;border-radius:12px;background:var(--gold);color:#000;font-family:var(--mono);letter-spacing:.05em}
+.qtext{font-size:20px;line-height:1.35;color:var(--text);font-weight:500}
+.qcard.first .qtext{font-size:24px}
+.qsub{font-size:11px;color:var(--faint);margin-top:5px;font-family:var(--mono)}
+.empty{padding:40px 16px;color:var(--faint);text-align:center;font-size:15px}
 
-/* transcript */
-.transcript{overflow-y:auto;flex:1;padding:10px 0}
-.tline{padding:8px 16px;border-left:2px solid transparent}
-.tline:hover{background:var(--panel)}
-.tline.shift{border-left-color:var(--orange)}
-.tline.unresolved{border-left-color:var(--red)}
-.tline .meta{font-size:11px;color:var(--faint);font-family:var(--mono)}
-.tline .spk{color:var(--gold-2);font-weight:600;font-family:var(--mono)}
-.tline .txt{color:var(--text);margin-top:1px}
-.tline .flags{font-size:10px;color:var(--muted);font-family:var(--mono)}
-.feedbar{flex-shrink:0;padding:10px 12px;border-top:1px solid var(--border);background:var(--panel);display:flex;gap:8px;flex-direction:column}
-.feedrow{display:flex;gap:8px}
+/* toolbar */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+.feedrow{display:flex;gap:8px;flex:1;min-width:260px}
 .feedrow input[type=text]{flex:1}
 .feedrow input.speaker{width:110px}
+.listencap{padding:6px 11px;border:1px solid var(--gold);border-radius:7px;color:var(--gold-2);font-size:13px;background:var(--gold-dim);width:100%;margin-top:8px;min-height:20px}
 
-/* queue (issue list) */
-.issues{overflow-y:auto;flex:1}
-.issue{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:12px}
-.issue:hover{background:var(--panel)}
-.issue .num{color:var(--muted);font-family:var(--mono);font-size:12px;padding-top:2px;flex-shrink:0}
-.issue .body{flex:1;min-width:0}
-.issue .qtext{font-size:14px;color:var(--text);font-weight:500}
-.issue .qtext.asked{color:var(--faint);text-decoration:line-through}
-.issue .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.label{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;border:1px solid transparent;font-family:var(--mono)}
-.sig{font-size:10px;color:var(--muted);padding:2px 7px;border-radius:10px;border:1px solid var(--border-2);font-family:var(--mono)}
-.issue .prio{flex-shrink:0;text-align:right;min-width:64px}
-.issue .prio .val{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--gold)}
-.issue .prio .lbl{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
-.issue .actions{flex-shrink:0;display:flex;gap:4px;align-self:center}
-.empty{padding:40px 16px;color:var(--faint);text-align:center;font-size:13px}
-
-/* context sidebar */
-.side{overflow-y:auto;flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:18px}
-.card{border:1px solid var(--border);border-radius:8px;background:var(--panel);overflow:hidden}
-.card h4{margin:0;padding:9px 14px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--border);font-weight:700}
-.card .inner{padding:12px 14px}
-.trow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
-.trow:last-child{border-bottom:none}
-.trow .tname{flex:1;font-size:13px;color:var(--text)}
-.trow .w{font-family:var(--mono);font-size:12px;color:var(--gold)}
-.trow input[type=number]{width:54px;font-size:12px}
-.switch{position:relative;width:34px;height:18px;flex-shrink:0}
-.switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;inset:0;background:var(--border-2);border-radius:18px;transition:.2s}
-.slider:before{content:"";position:absolute;width:14px;height:14px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s}
-.switch input:checked + .slider{background:var(--gold)}
-.switch input:checked + .slider:before{transform:translateX(16px)}
-.topic{padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:13px}
-.topic:last-child{border-bottom:none}
-.topic .tl{flex:1;color:var(--text)}
-.topic .cnt{font-family:var(--mono);font-size:11px;color:var(--muted)}
-.topic .warn{color:var(--red)}
-.kv{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;color:var(--muted)}
-.kv b{color:var(--text);font-family:var(--mono)}
-.helpline{font-size:11px;color:var(--faint);font-family:var(--mono);line-height:1.7}
-.actions-row{display:flex;gap:8px;flex-wrap:wrap}
-.actions-row .btn{flex:1;white-space:nowrap}
-.listencap{padding:6px 10px;border:1px solid var(--gold);border-radius:6px;color:var(--gold-2);font-size:12px;margin-bottom:8px;background:var(--gold-dim);min-height:18px}
-.btn.active{background:var(--red);border-color:var(--red);color:#fff}
-@media(max-width:1100px){.grid{grid-template-columns:1fr}.col{border-right:none;border-bottom:1px solid var(--border)}}
+/* transcript */
+.transcript-wrap{margin-top:6px;border:1px solid var(--border);border-radius:10px;background:var(--panel);overflow:hidden}
+.transcript-wrap summary{cursor:pointer;padding:10px 14px;font-size:13px;font-weight:700;color:var(--muted)}
+.transcript-wrap summary:hover{color:var(--text)}
+.transcript{max-height:240px;overflow-y:auto;padding:8px 14px;border-top:1px solid var(--border)}
+.tline{padding:4px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.tline:last-child{border-bottom:none}
+.tline .spk{color:var(--gold-2);font-weight:700;font-family:var(--mono)}
+.tline .txt{color:var(--text)}
+.tline.unresolved .txt{color:#ffb3ad}
+.tline .flag{color:var(--faint);font-family:var(--mono);font-size:11px}
+@media(max-width:640px){.qtext{font-size:17px}.qcard.first .qtext{font-size:20px}}
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand"><span class="mark">◈</span>quess</div>
-  <div class="breadcrumb"><b>victorsandy</b> / <b>quess</b> <span class="mono" style="color:var(--faint)">· live meeting</span></div>
-  <div class="spacer"></div>
-  <input class="search" id="search" placeholder="Filter questions…" oninput="renderQueue()">
-  <select id="meetingselect" onchange="switchMeeting(this.value)" title="Meeting"></select>
-  <select id="profileselect" onchange="activateProfile(this.value)" title="Question profile"></select>
   <span class="statuspill" id="statuspill"><span class="dot"></span><span id="statustxt">idle</span></span>
-  <span class="tg" id="tgstatus">telegram —</span>
-  <button class="btn" onclick="newMeeting()">New meeting</button>
+  <div class="spacer"></div>
+  <select id="profileselect" onchange="activateProfile(this.value)" title="Question profile"></select>
+  <select id="meetingselect" onchange="switchMeeting(this.value)" title="Meeting"></select>
   <button class="btn" onclick="exportMeeting('md')">Export</button>
+  <button class="btn" onclick="newMeeting()">New</button>
 </header>
 
-<nav class="subnav" id="subnav">
-  <div class="tab active" data-tab="pending" onclick="setTab('pending')">Open <span class="count" id="cnt-pending">0</span></div>
-  <div class="tab" data-tab="surfaced" onclick="setTab('surfaced')">Surfaced <span class="count" id="cnt-surfaced">0</span></div>
-  <div class="tab" data-tab="asked" onclick="setTab('asked')">Asked/Skipped <span class="count" id="cnt-asked">0</span></div>
-  <div class="tab" data-tab="all" onclick="setTab('all')">All <span class="count" id="cnt-all">0</span></div>
-</nav>
+<main>
+  <div class="qmode hidden" id="qmode">📣 QUESTION MODE<span class="sub">the moderator asked — ask these now</span></div>
 
-<div class="banner hidden" id="banner">
-  <div style="font-size:24px;color:var(--gold)">📣</div>
-  <div style="flex:1">
-    <div class="big">Question Mode — moderator asked. Your top questions:</div>
-    <ol id="bannerlist"></ol>
+  <div class="board-title" id="boardtitle">Top questions</div>
+  <div id="questions"></div>
+  <div class="empty hidden" id="qempty">No questions yet.<br>Press <b>▶ Simulate</b>, or type what's being said below.</div>
+
+  <div class="toolbar">
+    <button class="btn gold" id="simbtn" onclick="simulate()">▶ Simulate</button>
+    <button class="btn gold" id="listenbtn" onclick="toggleListen()">🎙 Listen</button>
+    <button class="btn gold" id="recordbtn" onclick="toggleRecord()" disabled title="No STT key set">🔴 Record</button>
+    <button class="btn gold" onclick="triggerCue()">⚡ Ask now</button>
+    <div class="feedrow">
+      <input class="speaker" id="spk" value="Meeting" placeholder="Speaker">
+      <input type="text" id="line" placeholder="Type what's being said…" onkeydown="if(event.key==='Enter')feedLine()">
+      <button class="btn" onclick="feedLine()">Send</button>
+    </div>
+    <div class="listencap hidden" id="listencap"></div>
   </div>
-  <button class="btn small" onclick="hideBanner()">✕</button>
-</div>
 
-<main class="grid">
-  <!-- transcript -->
-  <section class="col">
-    <div class="colhead">Live transcript <span class="sub" id="meetingtitle">—</span></div>
-    <div class="transcript" id="transcript"><div class="empty">Feed a line below, or run the demo.</div></div>
-    <div class="feedbar">
-      <div class="feedrow">
-        <input class="speaker" id="spk" value="Meeting" placeholder="Speaker">
-        <input type="text" id="line" placeholder="Transcript line…" onkeydown="if(event.key==='Enter')feedLine()">
-      </div>
-      <div id="listencap" class="listencap hidden"></div>
-      <div class="actions-row">
-        <button class="btn gold" id="simbtn" onclick="simulate()">▶ Simulate meeting</button>
-        <button class="btn gold" id="listenbtn" onclick="toggleListen()">🎙 Listen</button>
-        <button class="btn gold" id="recordbtn" onclick="toggleRecord()" disabled title="No STT key set">🔴 Record (STT)</button>
-        <button class="btn" onclick="feedLine()">Feed line</button>
-        <button class="btn" onclick="triggerCue()">Trigger cue</button>
-        <button class="btn" onclick="forceGenerate()">Generate</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- queue -->
-  <section class="col">
-    <div class="colhead">Question queue <span class="sub">· Priority Engine (top-ranked first)</span></div>
-    <div class="issues" id="issues"></div>
-  </section>
-
-  <!-- context -->
-  <aside class="col">
-    <div class="side">
-      <div class="card">
-        <h4>Active profile · <span id="profilename" class="gold">default</span></h4>
-        <div class="inner" id="typelist"></div>
-      </div>
-      <div class="card">
-        <h4>System</h4>
-        <div class="inner">
-          <div class="kv"><span>LLM</span><b id="sys-llm">—</b></div>
-          <div class="kv"><span>STT</span><b id="sys-stt">—</b></div>
-          <div class="kv"><span>Telegram</span><b id="sys-tg">—</b></div>
-        </div>
-      </div>
-      <div class="card">
-        <h4>Topics <span class="sub" style="text-transform:none;letter-spacing:0">(mention ×count)</span></h4>
-        <div class="inner" id="topics"><div class="empty">—</div></div>
-      </div>
-      <div class="card">
-        <h4>Telegram</h4>
-        <div class="inner">
-          <div class="kv"><span>Status</span><b id="tgval">—</b></div>
-          <div class="kv"><span>Auto-post on cue</span><label class="switch"><input type="checkbox" id="autopost" onchange="setAutoPost(this.checked)"><span class="slider"></span></label></div>
-          <div class="kv"><span>Questions on cue</span><input type="number" id="cuek" min="1" max="10" value="3" onchange="setCueK(this.value)" style="width:54px"></div>
-          <div class="helpline" style="margin-top:8px">/focus risk,ownership<br>/queue · /ask · /context<br>/feed Name: text · /mute</div>
-        </div>
-      </div>
-      <div class="card">
-        <h4>Controls</h4>
-        <div class="inner">
-          <div class="actions-row">
-            <button class="btn gold" onclick="triggerCue()">Ask top now</button>
-            <button class="btn" onclick="forceGenerate()">Generate</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </aside>
+  <details class="transcript-wrap">
+    <summary>Transcript ▾</summary>
+    <div class="transcript" id="transcript"></div>
+  </details>
 </main>
 
 <script>
-const S = { meeting:{}, types:{}, queue:[], recent:[], topics:[], profiles:[], activeProfile:'default', autoPost:true, cueK:3, tab:'pending', simulating:false };
+const S = { meeting:{}, types:{}, queue:[], recent:[], profiles:[], meetings:[], activeProfile:'default', meetingId:null, simulating:false };
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TYPE_COLOR = { clarifying:'#58a6ff', risk:'#f85149', ownership:'#a371f7', opportunity:'#3fb950', budget:'#d29922', challenging:'#f778ba' };
 const TYPE_LABEL = { clarifying:'Clarifying', risk:'Risk', ownership:'Ownership', opportunity:'Opportunity', budget:'Budget', challenging:'Challenging' };
@@ -245,273 +136,154 @@ function setStatus(st){
   else if(st==='question_mode'){pill.classList.add('qmode'); txt.textContent='question mode';}
 }
 
-function renderTypes(){
-  const el=document.getElementById('typelist'); el.innerHTML='';
-  document.getElementById('profilename').textContent=S.activeProfile;
-  for(const t of Object.keys(S.types)){
-    const ty=S.types[t]; const col=TYPE_COLOR[t]||'#999';
-    const row=document.createElement('div'); row.className='trow';
-    row.innerHTML=`<span class="tname"><span class="label" style="background:${col}22;color:${col};border-color:${col}55">${TYPE_LABEL[t]}</span></span>
-      <span class="w">w</span><input type="number" step="0.1" min="0" value="${ty.weight}" onchange="updateTypes()">
-      <label class="switch"><input type="checkbox" ${ty.enabled?'checked':''} onchange="updateTypes()"><span class="slider"></span></label>`;
-    el.appendChild(row);
-  }
-}
-function updateTypes(){
-  const rows=document.querySelectorAll('#typelist .trow'); const keys=Object.keys(S.types); const types={};
-  rows.forEach((r,i)=>{ const t=keys[i]; const w=parseFloat(r.querySelector('input[type=number]').value)||0; const on=r.querySelector('input[type=checkbox]').checked; types[t]={enabled:on,weight:w}; });
-  S.types=types; j('PUT','/api/focus',{types}).then(()=>{});
-}
-function renderTopics(){
-  const el=document.getElementById('topics'); el.innerHTML='';
-  if(!S.topics.length){el.innerHTML='<div class="empty">—</div>';return;}
-  S.topics.forEach(t=>{
-    const d=document.createElement('div'); d.className='topic';
-    d.innerHTML=`<span class="tl">${esc(t.label)}${t.unresolved?' <span class="warn" title="unresolved">⚠</span>':''}</span><span class="cnt">×${t.mentioned}</span>`;
+// --- the only thing that matters: the questions ---
+function renderQuestions(){
+  const el=document.getElementById('questions'), empty=document.getElementById('qempty');
+  const banner=document.getElementById('qmode'), title=document.getElementById('boardtitle');
+  el.innerHTML='';
+  const qmode = (S.meeting.status==='question_mode');
+  const byPrio = (a,b)=>b.priority-a.priority;
+  const surfaced = S.queue.filter(q=>q.status==='surfaced').sort(byPrio);
+  const pending  = S.queue.filter(q=>q.status==='pending').sort(byPrio);
+  const list = qmode ? [...surfaced, ...pending] : [...pending, ...surfaced];
+  banner.classList.toggle('hidden', !qmode);
+  title.textContent = qmode ? 'Ask these now' : (pending.length ? 'Top questions — ready when asked' : 'Top questions');
+  const top = list.slice(0, 8);
+  empty.classList.toggle('hidden', top.length>0);
+  top.forEach((q,i)=>{
+    const d=document.createElement('div');
+    d.className='qcard'+(i===0?' first':'')+(q.status==='surfaced'?' surfaced':'');
+    const col=TYPE_COLOR[q.type]||'#999';
+    d.innerHTML=`<div class="qrank">${i+1}</div>
+      <div class="qbody">
+        <div class="qmeta"><span class="label" style="background:${col}22;color:${col};border-color:${col}55">${TYPE_LABEL[q.type]}</span>${q.status==='surfaced'?'<span class="ask-badge">ASK THIS</span>':''}</div>
+        <div class="qtext">${esc(q.text)}</div>
+        <div class="qsub">priority ${(+q.priority).toFixed(2)}${q.topic?' · '+esc(q.topic):''}</div>
+      </div>`;
     el.appendChild(d);
   });
 }
 
-function renderSystem(){
-  const sys=S.system||{llm:false,stt:{deepgram:false,whisper:false},telegram:false};
-  document.getElementById('sys-llm').textContent = sys.llm ? 'connected' : 'heuristic';
-  document.getElementById('sys-stt').textContent = sys.stt.deepgram ? 'Deepgram' : (sys.stt.whisper ? 'Whisper' : 'none');
-  document.getElementById('sys-tg').textContent = sys.telegram ? 'connected' : 'disabled';
-  document.getElementById('tgstatus').textContent = 'telegram ' + (sys.telegram ? 'connected' : '—');
+function renderTranscript(){
+  const el=document.getElementById('transcript'); el.innerHTML='';
+  if(!S.recent.length){ el.innerHTML='<div class="empty">—</div>'; return; }
+  S.recent.slice(-40).forEach(r=>{
+    const d=document.createElement('div'); d.className='tline'+(r.unresolved?' unresolved':'');
+    d.innerHTML=`<span class="spk">${esc(r.speaker)}:</span> <span class="txt">${esc(r.text)}</span> ${r.topic_shift?'<span class="flag">⇄ new topic</span>':''}${r.unresolved?'<span class="flag">⚠</span>':''}`;
+    el.appendChild(d);
+  });
+  el.scrollTop=el.scrollHeight;
 }
+
 function renderProfileSelect(){
   const el=document.getElementById('profileselect'); if(!S.profiles) return; el.innerHTML='';
   S.profiles.forEach(p=>{ const o=document.createElement('option'); o.value=p.name; o.textContent=(p.is_default?'★ ':'')+p.name; if(p.name===S.activeProfile)o.selected=true; el.appendChild(o); });
 }
 function renderMeetingSelect(){
   const el=document.getElementById('meetingselect'); if(!S.meetings) return; el.innerHTML='';
-  S.meetings.forEach(m=>{ const o=document.createElement('option'); o.value=m.id; o.textContent='#'+m.id+' '+(m.title||'').slice(0,28); if(m.id===S.meetingId)o.selected=true; el.appendChild(o); });
+  S.meetings.forEach(m=>{ const o=document.createElement('option'); o.value=m.id; o.textContent='#'+m.id+' '+(m.title||'').slice(0,24); if(m.id===S.meetingId)o.selected=true; el.appendChild(o); });
 }
-async function switchMeeting(id){ await j('POST','/api/meeting/'+id+'/switch'); refresh(); }
-async function activateProfile(name){ await j('PUT','/api/profile/activate',{name}); refresh(); }
-function exportMeeting(fmt){ window.open('/api/export'+(fmt==='md'?'.md':''),'_blank'); }
-function renderTranscript(){
-  const el=document.getElementById('transcript'); el.innerHTML='';
-  if(!S.recent.length){el.innerHTML='<div class="empty">Feed a line below, or run the demo.</div>';return;}
-  S.recent.forEach(r=>{
-    const d=document.createElement('div'); d.className='tline'+(r.topic_shift?' shift':'')+(r.unresolved?' unresolved':'');
-    const flags=(r.topic_shift?'⇄ new topic ':'')+(r.unresolved?'⚠ unresolved':'');
-    d.innerHTML=`<div class="meta">${(r.ts||'').slice(11,19)} · <span class="spk">${esc(r.speaker)}</span></div>
-      <div class="txt">${esc(r.text)}</div>${flags?`<div class="flags">${flags}</div>`:''}`;
-    el.appendChild(d);
-  });
-  el.scrollTop=el.scrollHeight;
-}
-function renderQueue(){
-  const el=document.getElementById('issues'); el.innerHTML='';
-  const q=document.getElementById('search').value.toLowerCase();
-  let list=S.queue.filter(x=>!q||x.text.toLowerCase().includes(q));
-  if(S.tab==='pending') list=list.filter(x=>x.status==='pending');
-  else if(S.tab==='surfaced') list=list.filter(x=>x.status==='surfaced');
-  else if(S.tab==='asked') list=list.filter(x=>x.status==='asked'||x.status==='skipped');
-  list=list.slice().sort((a,b)=>b.priority-a.priority);
-
-  ['pending','surfaced','asked','all'].forEach(k=>{
-    const c = k==='all'?S.queue.length : S.queue.filter(x=> x.status===(k==='asked'? 'asked':'')||x.status===(k==='asked'?'skipped':'')||(k!=='asked'&&x.status===k)).length;
-    const n=k==='all'?S.queue.length:(k==='asked'?S.queue.filter(x=>x.status==='asked'||x.status==='skipped').length:S.queue.filter(x=>x.status===k).length);
-    const e=document.getElementById('cnt-'+k); if(e) e.textContent=n;
-  });
-
-  if(!list.length){el.innerHTML='<div class="empty">No questions yet. Feed transcript or press Generate.</div>';return;}
-  list.forEach(x=>{
-    const col=TYPE_COLOR[x.type]||'#999';
-    let sigs=''; try{ sigs=(JSON.parse(x.signals)||[]).map(s=>`<span class="sig">${esc(s.name)} +${s.boost}</span>`).join(''); }catch(e){}
-    const d=document.createElement('div'); d.className='issue';
-    const asked=x.status==='asked'||x.status==='skipped';
-    d.innerHTML=`<div class="num">#${x.id}</div>
-      <div class="body">
-        <div class="qtext${asked?' asked':''}">${esc(x.text)}</div>
-        <div class="tags"><span class="label" style="background:${col}22;color:${col};border-color:${col}55">${TYPE_LABEL[x.type]}</span>${sigs}${x.topic?`<span class="sig">@${esc(x.topic)}</span>`:''}</div>
-      </div>
-      <div class="prio"><div class="val">${(+x.priority).toFixed(2)}</div><div class="lbl">priority</div></div>
-      <div class="actions">
-        ${x.status==='pending'?`<button class="btn small gold" onclick="setQ(${x.id},'surfaced')">Ask</button><button class="btn small" onclick="setQ(${x.id},'skipped')">Skip</button>`:''}
-        ${x.status==='surfaced'?`<button class="btn small gold" onclick="setQ(${x.id},'asked')">Asked</button><button class="btn small" onclick="setQ(${x.id},'pending')">Requeue</button>`:''}
-        ${asked?`<button class="btn small" onclick="setQ(${x.id},'pending')">Requeue</button>`:''}
-      </div>`;
-    el.appendChild(d);
-  });
-}
-function setQ(id,status){ j('POST','/api/questions/'+id+'/status',{status}).then(()=>refresh()); }
-function setTab(t){ S.tab=t; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t)); renderQueue(); }
-
-function showBanner(surfaced){
-  const b=document.getElementById('banner'), list=document.getElementById('bannerlist');
-  b.classList.remove('hidden'); list.innerHTML='';
-  (surfaced||[]).forEach(q=>{
-    const li=document.createElement('li');
-    li.innerHTML=`${esc(q.text)} <span class="qtype">${TYPE_LABEL[q.type]}</span>`;
-    list.appendChild(li);
-  });
-}
-function hideBanner(){ document.getElementById('banner').classList.add('hidden'); }
-
 function renderAll(){
-  document.getElementById('meetingtitle').textContent=S.meeting.title||'—';
   setStatus(S.meeting.status||'idle');
-  renderTypes(); renderTopics(); renderTranscript(); renderQueue();
-  renderProfileSelect(); renderMeetingSelect(); renderSystem();
-  document.getElementById('autopost').checked=S.autoPost;
-  document.getElementById('cuek').value=S.cueK;
+  renderQuestions(); renderTranscript(); renderProfileSelect(); renderMeetingSelect();
 }
 
 async function refresh(){
-  const s=await j('GET','/api/state');
-  Object.assign(S,s);
+  const s=await j('GET','/api/state'); Object.assign(S,s);
   try { const m=await j('GET','/api/meetings'); S.meetings=m.meetings||[]; } catch(e){}
   renderAll();
 }
+
 async function feedLine(){
   const text=document.getElementById('line').value.trim(); if(!text) return;
   const speaker=document.getElementById('spk').value.trim()||'Meeting';
   document.getElementById('line').value='';
   await j('POST','/api/ingest',{speaker,text});
 }
-async function triggerCue(){ await j('POST','/api/cue',{k:S.cueK}); }
-async function forceGenerate(){ await j('POST','/api/generate'); }
-function setAutoPost(v){ S.autoPost=v; j('POST','/api/settings',{auto_post:v}); }
-function setCueK(v){ S.cueK=parseInt(v)||3; j('POST','/api/settings',{cue_k:S.cueK}); }
+async function triggerCue(){ await j('POST','/api/cue',{k:3}); }
 async function newMeeting(){ await j('POST','/api/meeting',{title:'Meeting '+new Date().toLocaleString()}); refresh(); }
+async function switchMeeting(id){ await j('POST','/api/meeting/'+id+'/switch'); refresh(); }
+async function activateProfile(name){ await j('PUT','/api/profile/activate',{name}); refresh(); }
+function exportMeeting(fmt){ window.open('/api/export'+(fmt==='md'?'.md':''),'_blank'); }
 
 let simTimer=null;
 async function simulate(){
-  if(S.simulating){ S.simulating=false; clearInterval(simTimer); document.getElementById('simbtn').textContent='▶ Simulate meeting'; return; }
+  if(S.simulating){ S.simulating=false; clearInterval(simTimer); document.getElementById('simbtn').textContent='▶ Simulate'; return; }
   S.simulating=true; document.getElementById('simbtn').textContent='⏹ Stop';
-  const {script}=await j('GET','/api/demo-script');
-  let i=0;
+  const {script}=await j('GET','/api/demo-script'); let i=0;
   simTimer=setInterval(async()=>{
-    if(!S.simulating || i>=script.length){ clearInterval(simTimer); S.simulating=false; document.getElementById('simbtn').textContent='▶ Simulate meeting'; return; }
-    const l=script[i++];
-    await j('POST','/api/ingest',{speaker:l.speaker,text:l.text});
-  }, 1800);
+    if(!S.simulating || i>=script.length){ clearInterval(simTimer); S.simulating=false; document.getElementById('simbtn').textContent='▶ Simulate'; return; }
+    const l=script[i++]; await j('POST','/api/ingest',{speaker:l.speaker,text:l.text});
+  }, 1700);
 }
 
-// SSE live updates
+// --- free mic (Web Speech API, Chrome/Edge) ---
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog=null, listening=false;
+function toggleListen(){
+  if(!SR){ alert('Live mic needs Chrome or Edge. Use 🔴 Record with a STT key, or type lines.'); return; }
+  if(listening){ stopListen(); return; }
+  listening=true; const b=document.getElementById('listenbtn'); b.classList.add('active'); b.textContent='⏹ Stop listening';
+  document.getElementById('listencap').classList.remove('hidden'); startRecog();
+}
+function startRecog(){
+  recog=new SR(); recog.continuous=true; recog.interimResults=true; recog.lang='en-US';
+  recog.onresult=(e)=>{ let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i];
+      if(r.isFinal){ const t=r[0].transcript.trim(); if(t) j('POST','/api/ingest',{speaker:document.getElementById('spk').value.trim()||'Mic',text:t}); }
+      else interim+=r[0].transcript; }
+    document.getElementById('listencap').textContent = interim ? ('🎙 '+interim) : '🎙 listening…';
+  };
+  recog.onerror=(e)=>{ if(e.error==='not-allowed'){ stopListen(); alert('Microphone access denied.'); } };
+  recog.onend=()=>{ if(listening){ try{recog.start();}catch(_){} } };
+  try{ recog.start(); }catch(_){}
+}
+function stopListen(){
+  listening=false; const b=document.getElementById('listenbtn'); b.classList.remove('active'); b.textContent='🎙 Listen';
+  if(recog){ try{recog.stop();}catch(_){} }
+  const c=document.getElementById('listencap'); c.textContent=''; c.classList.add('hidden');
+}
+
+// --- paid STT record (any browser) ---
+let mediaRec=null, recording=false;
+async function loadSttConfig(){
+  let cfg; try{ cfg=await j('GET','/api/stt/config'); }catch(e){ return; }
+  const b=document.getElementById('recordbtn');
+  if(cfg.deepgram||cfg.whisper){ b.disabled=false; b.title=cfg.deepgram?'Deepgram STT':'Whisper STT'; }
+  else { b.disabled=true; b.title='Set DEEPGRAM_API_KEY or OPENAI_API_KEY in .env'; }
+}
+async function toggleRecord(){
+  if(recording){ stopRecord(); return; }
+  if(!navigator.mediaDevices||!window.MediaRecorder){ alert('Recording needs a modern browser.'); return; }
+  let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ alert('Microphone access denied.'); return; }
+  recording=true; const b=document.getElementById('recordbtn'); b.classList.add('active'); b.textContent='⏹ Stop';
+  const cap=document.getElementById('listencap'); cap.classList.remove('hidden'); cap.textContent='🎙 streaming to STT…';
+  const mime='audio/webm;codecs=opus';
+  mediaRec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported(mime)?mime:''});
+  mediaRec.ondataavailable=async(e)=>{ if(!e.data||e.data.size<200) return;
+    try{ const r=await fetch('/api/stt',{method:'POST',headers:{'Content-Type':e.data.type||'audio/webm'},body:e.data}); const jr=await r.json();
+      if(jr&&jr.transcript) cap.textContent='🎙 '+jr.transcript; else if(jr&&jr.error) cap.textContent='⚠ '+jr.error; }catch(err){}
+  };
+  mediaRec.start(2500);
+}
+function stopRecord(){
+  recording=false; const b=document.getElementById('recordbtn'); b.classList.remove('active'); b.textContent='🔴 Record';
+  if(mediaRec&&mediaRec.state!=='inactive'){ try{mediaRec.stop();}catch(_){} }
+  if(mediaRec&&mediaRec.stream) mediaRec.stream.getTracks().forEach(t=>t.stop());
+  const c=document.getElementById('listencap'); c.textContent=''; c.classList.add('hidden');
+}
+
+// --- live updates ---
 function connect(){
   const es=new EventSource('/api/events');
   es.onmessage=(ev)=>{ try{
     const m=JSON.parse(ev.data);
-    if(m.type==='transcript'){ S.recent.push({...m.data, ts:m.data.ts}); if(S.recent.length>200)S.recent.shift(); renderTranscript(); renderTopics(); refreshTopics(); }
-    else if(m.type==='questions'){ refresh(); }
-    else if(m.type==='cue'){ showBanner(m.data.surfaced); refresh(); }
-    else if(m.type==='profile'){ S.types=m.data.types; S.activeProfile=m.data.name; renderTypes(); }
-    else if(m.type==='meeting'){ refresh(); }
-    else if(m.type==='settings'){ if(m.data.auto_post!==undefined){S.autoPost=m.data.auto_post;document.getElementById('autopost').checked=S.autoPost;} }
+    if(m.type==='transcript'){ S.recent.push(m.data); if(S.recent.length>200)S.recent.shift(); renderTranscript(); }
+    else if(m.type==='questions'||m.type==='cue'||m.type==='meeting'||m.type==='profile'){ refresh(); }
   }catch(e){} };
-  es.onerror=()=>{ /* auto-reconnects */ };
-}
-async function refreshTopics(){ const s=await j('GET','/api/state'); S.topics=s.topics; renderTopics(); }
-
-refresh().then(() => { connect(); loadSttConfig(); });
-
-// --- live mic capture (Web Speech API — Chrome/Edge) ---
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recog = null, listening = false;
-
-async function feedMicLine(speaker, text) {
-  await j('POST', '/api/ingest', { speaker, text });
 }
 
-function toggleListen() {
-  if (!SR) { alert('Live mic capture needs Chrome or Edge (Web Speech API). Firefox/Safari: type lines via "Feed line".'); return; }
-  if (listening) { stopListen(); return; }
-  listening = true;
-  const b = document.getElementById('listenbtn');
-  b.classList.add('active'); b.textContent = '⏹ Stop listening';
-  document.getElementById('listencap').classList.remove('hidden');
-  startRecog();
-}
-
-function startRecog() {
-  recog = new SR();
-  recog.continuous = true;
-  recog.interimResults = true;
-  recog.lang = 'en-US';
-  recog.onresult = (e) => {
-    let interim = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const r = e.results[i];
-      if (r.isFinal) {
-        const text = r[0].transcript.trim();
-        if (text) feedMicLine((document.getElementById('spk').value.trim() || 'Mic'), text);
-      } else {
-        interim += r[0].transcript;
-      }
-    }
-    document.getElementById('listencap').textContent = interim ? ('🎙 ' + interim) : '🎙 listening…';
-  };
-  recog.onerror = (e) => {
-    if (e.error === 'not-allowed') { stopListen(); alert('Microphone access denied — allow the mic in your browser.'); }
-    else if (e.error !== 'no-speech' && e.error !== 'aborted') { console.warn('recognition error:', e.error); }
-  };
-  recog.onend = () => { if (listening) { try { recog.start(); } catch (_) {} } };
-  try { recog.start(); } catch (_) {}
-}
-
-function stopListen() {
-  listening = false;
-  const b = document.getElementById('listenbtn');
-  b.classList.remove('active'); b.textContent = '🎙 Listen';
-  if (recog) { try { recog.stop(); } catch (_) {} }
-  const cap = document.getElementById('listencap');
-  cap.textContent = ''; cap.classList.add('hidden');
-}
-
-// --- paid-STT record path (any browser; needs DEEPGRAM_API_KEY or OPENAI_API_KEY) ---
-let mediaRec = null, recording = false, sttCfg = { deepgram: false, whisper: false };
-
-async function loadSttConfig() {
-  try { sttCfg = await j('GET', '/api/stt/config'); } catch (e) { return; }
-  const b = document.getElementById('recordbtn');
-  if (sttCfg.deepgram || sttCfg.whisper) {
-    b.disabled = false;
-    b.title = sttCfg.deepgram ? 'Deepgram streaming STT' : 'OpenAI Whisper STT';
-  } else {
-    b.disabled = true;
-    b.title = 'No STT key set — set DEEPGRAM_API_KEY or OPENAI_API_KEY in .env and restart';
-  }
-}
-
-async function toggleRecord() {
-  if (recording) { stopRecord(); return; }
-  if (!navigator.mediaDevices || !window.MediaRecorder) { alert('Recording needs a browser with MediaRecorder (any modern browser).'); return; }
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch (e) { alert('Microphone access denied — allow the mic in your browser.'); return; }
-  recording = true;
-  const b = document.getElementById('recordbtn');
-  b.classList.add('active'); b.textContent = '⏹ Stop';
-  const cap = document.getElementById('listencap');
-  cap.classList.remove('hidden'); cap.textContent = '🎙 streaming to STT…';
-
-  const mime = 'audio/webm;codecs=opus';
-  mediaRec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported(mime) ? mime : '' });
-  mediaRec.ondataavailable = async (e) => {
-    if (!e.data || e.data.size < 200) return;
-    try {
-      const r = await fetch('/api/stt', { method: 'POST', headers: { 'Content-Type': e.data.type || 'audio/webm' }, body: e.data });
-      const jr = await r.json();
-      if (jr && jr.transcript) cap.textContent = '🎙 ' + jr.transcript;
-      else if (jr && jr.error) cap.textContent = '⚠ ' + jr.error;
-    } catch (err) { /* transient — next chunk retries */ }
-  };
-  mediaRec.start(2500); // ~2.5s chunks
-}
-
-function stopRecord() {
-  recording = false;
-  const b = document.getElementById('recordbtn');
-  b.classList.remove('active'); b.textContent = '🔴 Record (STT)';
-  if (mediaRec && mediaRec.state !== 'inactive') { try { mediaRec.stop(); } catch (_) {} }
-  if (mediaRec && mediaRec.stream) mediaRec.stream.getTracks().forEach((t) => t.stop());
-  const cap = document.getElementById('listencap');
-  cap.textContent = ''; cap.classList.add('hidden');
-}
+refresh().then(()=>{ connect(); loadSttConfig(); });
 </script>
 </body>
 </html>
