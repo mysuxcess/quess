@@ -276,6 +276,15 @@ bot.handleUpdate = async (upd) => {
 };
 bot.start();
 
+// ---- userbot: auto-follow a group the bot can't join ----
+const { startUserbot, isConfigured } = require('./userbot');
+if (isConfigured()) {
+  startUserbot({ db, engine, onEvent: (type, payload) => broadcast({ type, data: payload }) })
+    .catch((e) => console.error('[quess:userbot] error:', e.message));
+} else {
+  console.log('[quess:userbot] not configured — auto-follow disabled');
+}
+
 // ---- continuous background generation ----
 let lastGenLineId = 0;
 setInterval(async () => {

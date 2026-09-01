@@ -77,6 +77,24 @@ group's messages (they keep their original speaker's name), or type `/feed Name:
 questions appear in that chat and on the dashboard. The dashboard alone is fully self-sufficient —
 the bot is just the "push questions into a chat" channel.
 
+## Auto-follow a locked group (userbot)
+To make quess follow the conversation *automatically* in a group the bot can't join, run a
+**userbot** — a second Telegram login (your own account) that reads the group's new messages and
+feeds them straight into the pipeline. No forwarding needed.
+
+```bash
+# 1. get api_id + api_hash at https://my.telegram.org
+export USERBOT_API_ID=123456
+export USERBOT_API_HASH=abc...
+export USERBOT_CHAT=@yourgroup      # or the group's numeric id
+node userbot-login.js               # enter phone + code once (saves .userbot-session.txt)
+npm start                           # now it auto-follows the group
+```
+
+The userbot is owner-private and runs locally on your machine; it only reads the one chat you
+point it at. (MTProto user clients are against Telegram ToS for spam/automation — reading your own
+group at human scale is low-risk, but use a spare account if you're cautious.)
+
 ## Optional: real LLM (defaults to the built-in heuristic generator)
 ```bash
 export LLM_API_KEY=...            # any OpenAI-compatible key (DeepSeek/OpenAI)
